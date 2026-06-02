@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhytoScan — AI Plant Disease Detection</title>
+
+  <!-- Google Fonts: Syne (display) + Space Mono (data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <!-- ── Ambient background particles ─────────────────────────── -->
+  <div class="bg-particles" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- ── Header ────────────────────────────────────────────────── -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle cx="18" cy="18" r="17" stroke="var(--green)" stroke-width="1.5"/>
+          <path d="M18 28 C14 22 8 18 12 12 C16 6 22 10 18 16 C22 10 28 6 24 12 C28 18 22 22 18 28Z"
+                fill="var(--green)" opacity="0.9"/>
+          <circle cx="18" cy="28" r="2" fill="var(--green)"/>
+        </svg>
+        <span class="logo-text">Phyto<strong>Scan</strong></span>
+      </div>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#upload-section" class="nav-link">Analyse</a>
+        <a href="#about-section" class="nav-link">About</a>
+        <span class="api-badge" id="api-status-badge" aria-live="polite">
+          <span class="badge-dot" id="status-dot"></span>
+          <span id="status-label">Connecting…</span>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ── Hero ──────────────────────────────────────────────────── -->
+  <section class="hero" aria-labelledby="hero-heading">
+    <div class="hero-content">
+      <p class="hero-eyebrow">Powered by YOLOv8 · PlantVillage Dataset</p>
+      <h1 id="hero-heading" class="hero-title">
+        Detect Plant Diseases<br/>
+        <span class="hero-accent">Instantly with AI</span>
+      </h1>
+      <p class="hero-sub">
+        Upload a photo of any leaf and get a real-time diagnosis — disease name,
+        confidence score, severity level, and actionable treatment advice.
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-n">38</span><span class="stat-l">Disease Classes</span></div>
+        <div class="stat-sep" aria-hidden="true"></div>
+        <div class="stat"><span class="stat-n">14</span><span class="stat-l">Crop Species</span></div>
+        <div class="stat-sep" aria-hidden="true"></div>
+        <div class="stat"><span class="stat-n">&lt;3s</span><span class="stat-l">Avg. Response</span></div>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <div class="hex-grid">
+        <div class="hex"></div><div class="hex accent"></div><div class="hex"></div>
+        <div class="hex accent"></div><div class="hex large"></div><div class="hex accent"></div>
+        <div class="hex"></div><div class="hex accent"></div><div class="hex"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Upload Section ────────────────────────────────────────── -->
+  <main id="upload-section" class="main-content">
+    <div class="container">
+
+      <!-- Upload card -->
+      <section class="upload-card" aria-labelledby="upload-heading">
+        <h2 id="upload-heading" class="section-title">
+          <span class="section-num">01</span>Upload Leaf Image
+        </h2>
+        <p class="section-sub">
+          Supported formats: JPG · PNG · BMP · WEBP &nbsp;|&nbsp; Max 10 MB
+        </p>
+
+        <!-- Drop zone -->
+        <div
+          class="drop-zone"
+          id="drop-zone"
+          role="button"
+          tabindex="0"
+          aria-label="Click or drag an image here to upload"
+          aria-describedby="drop-hint"
+        >
+          <div class="drop-zone-inner">
+            <div class="dz-icon-wrap" aria-hidden="true">
+              <svg class="dz-icon" viewBox="0 0 64 64" fill="none">
+                <rect x="8" y="16" width="48" height="36" rx="4"
+                      stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+                <path d="M32 36 L32 20 M24 28 L32 20 L40 28"
+                      stroke="currentColor" stroke-width="2.5"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="20" cy="28" r="4" stroke="currentColor" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <p class="dz-primary">Drag &amp; drop your image here</p>
+            <p class="dz-secondary" id="drop-hint">or click to browse files</p>
+            <button class="btn-browse" type="button" id="browse-btn" aria-label="Browse files">
+              Choose Image
+            </button>
+          </div>
+          <input
+            type="file"
+            id="file-input"
+            accept="image/jpeg,image/png,image/bmp,image/webp"
+            hidden
+            aria-hidden="true"
+          />
+        </div>
+
+        <!-- Image preview -->
+        <div class="preview-area" id="preview-area" hidden aria-live="polite">
+          <div class="preview-header">
+            <span class="preview-label">Selected Image</span>
+            <button class="btn-clear" id="clear-btn" type="button" aria-label="Remove selected image">
+              ✕ Clear
+            </button>
+          </div>
+          <div class="preview-img-wrap">
+            <img id="preview-img" src="" alt="Preview of selected leaf image" />
+            <div class="preview-scan-line" aria-hidden="true"></div>
+          </div>
+          <div class="preview-meta" id="preview-meta"></div>
+
+          <button class="btn-analyse" id="analyse-btn" type="button">
+            <span class="btn-inner">
+              <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" class="btn-icon">
+                <path fill-rule="evenodd"
+                  d="M9 3a6 6 0 100 12A6 6 0 009 3zM1 9a8 8 0 1116 0A8 8 0 011 9zm12.293 4.293a1 1 0 011.414 1.414l-3 3a1 1 0 01-1.414-1.414l3-3z"
+                  clip-rule="evenodd"/>
+              </svg>
+              Analyse for Diseases
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Results -->
+      <section class="results-section" id="results-section" hidden aria-live="polite" aria-labelledby="results-heading">
+
+        <!-- Loading state -->
+        <div class="results-loading" id="results-loading" hidden>
+          <div class="loading-scanner" aria-hidden="true">
+            <div class="scanner-frame"></div>
+            <div class="scanner-beam"></div>
+          </div>
+          <p class="loading-text">Analysing leaf tissue…</p>
+          <p class="loading-sub" id="loading-sub-text">Running YOLOv8 inference</p>
+        </div>
+
+        <!-- Results content -->
+        <div id="results-content" hidden>
+          <h2 id="results-heading" class="section-title">
+            <span class="section-num">02</span>Analysis Results
+          </h2>
+
+          <div class="results-layout">
+
+            <!-- Left: annotated image -->
+            <div class="results-image-col">
+              <div class="annotated-wrap">
+                <img
+                  id="annotated-img"
+                  src=""
+                  alt="Leaf image with AI annotations"
+                  class="annotated-img"
+                />
+                <div class="annotated-badge" id="annotated-badge"></div>
+              </div>
+              <div class="processing-meta" id="processing-meta"></div>
+            </div>
+
+            <!-- Right: predictions -->
+            <div class="results-data-col">
+              <div id="predictions-list" class="predictions-list"></div>
+            </div>
+
+          </div>
+
+          <!-- Treatment panel -->
+          <div class="treatment-panel" id="treatment-panel" hidden>
+            <div class="treatment-header">
+              <h3 class="treatment-title" id="treatment-title">Treatment & Prevention</h3>
+              <span class="treatment-type-badge" id="treatment-type-badge"></span>
+            </div>
+            <div class="treatment-body">
+              <div class="treatment-col" id="treatment-symptoms-col" hidden>
+                <h4 class="tc-heading">
+                  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 100 14A7 7 0 008 1zM7 5h2v4H7V5zm0 6h2v2H7v-2z"/></svg>
+                  Symptoms
+                </h4>
+                <ul id="symptoms-list" class="tc-list"></ul>
+              </div>
+              <div class="treatment-col" id="treatment-actions-col">
+                <h4 class="tc-heading">
+                  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6 1a5 5 0 000 10h4a5 5 0 000-10H6zm0 2h4a3 3 0 010 6H6a3 3 0 010-6z"/></svg>
+                  Treatment Steps
+                </h4>
+                <ol id="treatment-list" class="tc-list ordered"></ol>
+              </div>
+              <div class="treatment-col">
+                <h4 class="tc-heading">
+                  <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1l1.5 4.5H14l-3.75 2.75 1.5 4.5L8 10 4.25 12.75l1.5-4.5L2 5.5h4.5L8 1z"/></svg>
+                  Prevention
+                </h4>
+                <ul id="prevention-list" class="tc-list"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Analyse again -->
+          <div class="results-actions">
+            <button class="btn-again" id="analyse-again-btn" type="button">
+              ↩ Analyse Another Image
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+    </div><!-- /container -->
+  </main>
+
+  <!-- ── About ──────────────────────────────────────────────────── -->
+  <section id="about-section" class="about-section" aria-labelledby="about-heading">
+    <div class="container">
+      <h2 id="about-heading" class="section-title centered">About PhytoScan</h2>
+      <p class="about-desc">
+        PhytoScan uses a <strong>pre-trained YOLOv8</strong> deep-learning model trained on the open-access
+        <strong>PlantVillage dataset</strong> — covering 38 disease classes across 14 crop species
+        including tomato, potato, apple, corn, grape, pepper, and more.
+      </p>
+      <div class="about-cards">
+        <div class="about-card">
+          <div class="ac-icon" aria-hidden="true">🌿</div>
+          <h3>No Training Required</h3>
+          <p>Uses publicly available pre-trained weights — ready to run out of the box.</p>
+        </div>
+        <div class="about-card">
+          <div class="ac-icon" aria-hidden="true">⚡</div>
+          <h3>Real-Time Inference</h3>
+          <p>YOLOv8 delivers sub-second inference on CPU, faster with GPU acceleration.</p>
+        </div>
+        <div class="about-card">
+          <div class="ac-icon" aria-hidden="true">🔬</div>
+          <h3>Actionable Insights</h3>
+          <p>Every prediction includes severity level, treatment steps, and prevention tips.</p>
+        </div>
+        <div class="about-card">
+          <div class="ac-icon" aria-hidden="true">🔒</div>
+          <h3>Privacy-First</h3>
+          <p>Images are processed locally — nothing is stored or sent to external servers.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ─────────────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>
+        <strong>PhytoScan</strong> — Plant Disease Detection System &nbsp;|&nbsp;
+        Model: <a href="https://huggingface.co/foduucom/plant-leaf-disease-detection"
+                  target="_blank" rel="noopener">foduucom/plant-leaf-disease-detection</a>
+        (YOLOv8 · PlantVillage)
+      </p>
+      <p class="footer-disclaimer">
+        This tool is for preliminary diagnosis only and is not a substitute for professional agricultural advice.
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
